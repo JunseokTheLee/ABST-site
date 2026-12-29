@@ -123,6 +123,13 @@ h1, h2, h3 {
   border-bottom: 1px solid var(--dark-line);
 }
 
+/* Home: pinned over the scroll-expand hero (see initHeroHeader in main.js) */
+.site-header--pinned {
+  position: fixed;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  will-change: transform;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -1194,6 +1201,7 @@ body.lightbox-open {
 
 @media (max-width: 640px) {
   .site-header:not(.solid) { position: relative; background: var(--dark); }
+  .site-header.site-header--pinned { position: fixed; }
   .hero { height: 80vh; }
   .bracket-frame::before,
   .bracket-frame::after { width: 18px; height: 18px; top: 14px; left: 14px; }

@@ -15,8 +15,36 @@ document.addEventListener('DOMContentLoaded', () => {
   initArtworkLightbox();
   initImpactDisplay();
   initSiteMenu();
+  initHeroHeader();
   initSiteCursor();
 });
+
+// Keep the home header pinned for the whole scroll-expand hero, then let it
+// scroll away with the hero's bottom edge.
+function initHeroHeader() {
+  const hero = document.getElementById('hero-scroll-expand');
+  const header = document.querySelector('.site-header:not(.solid)');
+  if (!hero || !header) return;
+
+  header.classList.add('site-header--pinned');
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const overshoot = hero.getBoundingClientRect().bottom - header.offsetHeight;
+    header.style.transform = overshoot < 0 ? `translateY(${overshoot}px)` : '';
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+}
 
 function isKoPage() {
   return document.documentElement.lang === 'ko';
