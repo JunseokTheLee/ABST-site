@@ -650,6 +650,12 @@ body.display-lightbox-open {
   padding: 96px 24px 120px;
 }
 
+/* Home: tighter rhythm between About → Projects → Journal */
+.mission:has(+ .posts) { padding-bottom: 40px; }
+.mission + .posts { padding-top: 40px; }
+.posts:has(+ .posts) { padding-bottom: 40px; }
+.posts + .posts { padding-top: 40px; }
+
 .page-header + .posts {
   padding-top: 56px;
 }
