@@ -69,7 +69,7 @@ function initSiteCursor() {
 
 function initSiteMenu() {
   const mount = document.getElementById('site-menu');
-  if (!mount || typeof initStaggeredMenu === 'undefined') return;
+  if (!mount) return;
 
   const base = mount.dataset.base || '';
   const ko = isKoPage();
@@ -88,23 +88,24 @@ function initSiteMenu() {
     { label: 'Impact', ariaLabel: 'View ABST donation records', link: base + 'impact.html' }
   ];
 
-  initStaggeredMenu(mount, {
-    position: 'right',
-    items,
-    socialsTitle: ko ? 'SNS' : 'Socials',
-    socialItems: [
-      { label: 'Instagram', link: 'https://www.instagram.com/abst_exhibition/' },
-      { label: 'abst.space', link: 'https://abst.space/' }
-    ],
-    displaySocials: true,
-    displayItemNumbering: true,
-    colors: ['#0058ff', '#00c2ff'],
-    accentColor: '#00c2ff',
-    menuButtonColor: '#fff',
-    openMenuButtonColor: '#fff',
-    changeMenuColorOnOpen: false,
-    closeOnClickAway: true
+  // Always-visible inline nav (replaces the click-to-open staggered panel)
+  const current = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html';
+  const nav = document.createElement('nav');
+  nav.className = 'site-nav';
+  nav.setAttribute('aria-label', ko ? '주 메뉴' : 'Main menu');
+  items.forEach(it => {
+    const a = document.createElement('a');
+    a.className = 'site-nav-link cursor-target';
+    a.href = it.link;
+    a.textContent = it.label;
+    a.setAttribute('aria-label', it.ariaLabel);
+    if (it.link.split('/').pop() === current) {
+      a.classList.add('is-current');
+      a.setAttribute('aria-current', 'page');
+    }
+    nav.appendChild(a);
   });
+  mount.appendChild(nav);
 }
 
 function initHomeHero() {
