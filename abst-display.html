@@ -149,7 +149,12 @@
   const SHEET_ID   = "1sFVe4qq2xJ6rNudd-TE0j1jAUYuPsfXw5sY7iVuj5jc";
   const SHEET_TAB  = "main";
   const REFRESH_MS = 15000;
-  const SHEET_URL  = `https://opensheet.vercel.app/${SHEET_ID}/${SHEET_TAB}`;
+  // Google's built-in query endpoint (gviz), loaded as JSONP via a <script>
+  // tag so it also works when the page is opened from file:// (fetch would be
+  // blocked by CORS there). Sheet must be shared as "Anyone with the link can
+  // view". Only the Name (B) and Message (C) columns are requested.
+  const SHEET_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq`
+    + `?sheet=${encodeURIComponent(SHEET_TAB)}&tq=${encodeURIComponent("select B, C")}`;
 
   const DEMO = [
     { Name: "ALEXANDRA M.", Message: "Proud to stand with ABST. Keep pushing boundaries." },
@@ -228,14 +233,41 @@
     scrollRAF = requestAnimationFrame(tick);
   }
 
+  // Loads the gviz response as JSONP: Google wraps the table in a call to the
+  // callback named in responseHandler.
+  function loadSheet() {
+    return new Promise((resolve, reject) => {
+      const cb = `abstSheetCb_${Date.now()}`;
+      const script = document.createElement("script");
+      const timer = setTimeout(() => done(new Error("timeout")), 10000);
+      function done(err, data) {
+        clearTimeout(timer);
+        delete window[cb];
+        script.remove();
+        err ? reject(err) : resolve(data);
+      }
+      window[cb] = res => done(null, res);
+      script.onerror = () => done(new Error("load failed"));
+      script.src = `${SHEET_URL}&tqx=${encodeURIComponent(`out:json;responseHandler:${cb}`)}`;
+      document.head.appendChild(script);
+    });
+  }
+
   async function fetchMessages() {
     try {
-      const r = await fetch(SHEET_URL);
-      const data = await r.json();
-      if (!Array.isArray(data) || !data.length) return null;
-      const rows = data.map(row => ({
-        Name:    row.Name    || row.name    || "",
-        Message: row.Message || row.message || "",
+      const res = await loadSheet();
+      if (!res || res.status !== "ok" || !res.table) return null;
+      const labels = res.table.cols.map(c => (c.label || "").trim().toLowerCase());
+      const nameIdx = labels.indexOf("name");
+      const msgIdx  = labels.indexOf("message");
+      if (nameIdx < 0 || msgIdx < 0) return null;
+      const cell = (r, i) => {
+        const c = r.c && r.c[i];
+        return c && c.v != null ? String(c.f != null ? c.f : c.v).trim() : "";
+      };
+      const rows = res.table.rows.map(r => ({
+        Name:    cell(r, nameIdx),
+        Message: cell(r, msgIdx),
       })).filter(row => row.Name && row.Message);
       return rows.length ? rows : null;
     } catch(e) {
