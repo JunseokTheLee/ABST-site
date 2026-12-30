@@ -550,6 +550,12 @@ h1, h2, h3 {
   font-weight: 600;
 }
 
+.impact-stats .impact-stat-note {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 /* Live supporter-message display embedded as a small preview window;
    clicking it opens the same page fullscreen rather than trying to
    shrink its viewport-relative canvas layout down to fit inline. */
