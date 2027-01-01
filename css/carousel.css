@@ -121,3 +121,22 @@
   .carousel-thumb { min-height: 260px; }
   .carousel-arrow { display: none; }
 }
+
+/* Campaigns page — carousel nested inside an .impact-year container */
+.campaign-carousel {
+  padding: 0;
+  margin-top: 40px;
+}
+
+@media (max-width: 640px) {
+  .campaign-carousel { margin-top: 28px; }
+}
+
+/* Campaign photos are square collages — show them whole instead of cropping */
+.campaign-carousel .carousel-thumb {
+  background: var(--dark);
+}
+
+.campaign-carousel .carousel-thumb img {
+  object-fit: contain;
+}

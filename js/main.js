@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initProjectsMenu(ABST_PROJECTS);
   }
   initActivityCarousel();
+  initCampaignCarousels();
   initHomeHero();
   initProjectHero();
   initProjectGallery();
@@ -83,6 +84,22 @@ function initActivityCarousel() {
   });
 }
 
+// Campaigns page — one carousel per campaign, images listed in data-images
+// (optional per-image alt text in data-alts, separated by "|").
+function initCampaignCarousels() {
+  if (typeof initSideCarousel === 'undefined') return;
+  document.querySelectorAll('.campaign-carousel').forEach(shell => {
+    const srcs = (shell.dataset.images || '').split(',').map(s => s.trim()).filter(Boolean);
+    const alts = (shell.dataset.alts || '').split('|').map(s => s.trim());
+    const alt = shell.dataset.alt || '';
+    const items = srcs.length ? srcs.map((src, i) => ({ src, alt: alts[i] || alt })) : [{ src: '' }, { src: '' }, { src: '' }];
+    initSideCarousel(shell.querySelector('.carousel-viewport'), items, {
+      prevBtn: shell.querySelector('.carousel-prev'),
+      nextBtn: shell.querySelector('.carousel-next')
+    });
+  });
+}
+
 function initSiteCursor() {
   if (typeof initTargetCursor === 'undefined') return;
 
@@ -107,13 +124,15 @@ function initSiteMenu() {
     { label: '소개', ariaLabel: 'ABST 소개 보기', link: base + 'about-ko.html' },
     { label: '저널', ariaLabel: 'ABST 저널 읽기', link: base + 'blog-ko.html' },
     { label: '프로젝트', ariaLabel: 'ABST 프로젝트 보기', link: base + 'projects-ko.html' },
-    { label: '임팩트', ariaLabel: 'ABST 후원 기록 보기', link: base + 'impact-ko.html' }
+    { label: '임팩트', ariaLabel: 'ABST 후원 기록 보기', link: base + 'impact-ko.html' },
+    { label: '캠페인', ariaLabel: 'ABST 캠페인 보기', link: base + 'campaigns-ko.html' }
   ] : [
     { label: 'Home', ariaLabel: 'Go to home page', link: base + 'index.html' },
     { label: 'About', ariaLabel: 'Learn about ABST', link: base + 'about.html' },
     { label: 'Journal', ariaLabel: 'Read the ABST journal', link: base + 'blog.html' },
     { label: 'Projects', ariaLabel: 'View ABST projects', link: base + 'projects.html' },
-    { label: 'Impact', ariaLabel: 'View ABST donation records', link: base + 'impact.html' }
+    { label: 'Impact', ariaLabel: 'View ABST donation records', link: base + 'impact.html' },
+    { label: 'Campaigns', ariaLabel: 'View ABST campaigns', link: base + 'campaigns.html' }
   ];
 
   // Always-visible inline nav (replaces the click-to-open staggered panel)
