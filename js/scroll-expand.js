@@ -40,6 +40,9 @@
         overlayScrim: 0.65,
         useWindowScroll: false,
         enabled: true,
+        autoPlay: false,
+        autoPlayDelay: 350,
+        autoPlayDuration: 2200,
         usePlaceholderMedia: false,
         outerTiles: 0,
         outerTileImages: [],
@@ -210,7 +213,9 @@
       stageH = opts.useWindowScroll ? window.innerHeight : root.clientHeight;
       if (stageH <= 0) return;
       stage.style.height = `${stageH}px`;
-      track.style.height = `${stageH * (1 + Math.max(0, opts.scrollDistance) + Math.max(0, opts.holdDistance))}px`;
+      track.style.height = opts.autoPlay
+        ? `${stageH}px`
+        : `${stageH * (1 + Math.max(0, opts.scrollDistance) + Math.max(0, opts.holdDistance))}px`;
 
       const w = root.clientWidth || stageH;
       stage.style.setProperty('--se-title-size', `${clamp(w * 0.075, 20, 84)}px`);
@@ -259,6 +264,49 @@
       current = target;
       applyProgress(current);
     };
+
+    // Auto-play: expand on a timer once the hero is on screen, instead of tying progress to scroll.
+    if (opts.autoPlay) {
+      let autoRaf = 0;
+      let timer = 0;
+      const play = () => {
+        if (reduceMotion) {
+          applyProgress(1);
+          return;
+        }
+        const t0 = performance.now();
+        const step = now => {
+          const p = clamp((now - t0) / Math.max(1, opts.autoPlayDuration), 0, 1);
+          applyProgress(p);
+          autoRaf = p < 1 ? requestAnimationFrame(step) : 0;
+        };
+        autoRaf = requestAnimationFrame(step);
+      };
+
+      const onAutoResize = () => measure();
+      measure();
+      applyProgress(0);
+      window.addEventListener('resize', onAutoResize);
+      const autoRo = new ResizeObserver(onAutoResize);
+      autoRo.observe(root);
+
+      const io = new IntersectionObserver(entries => {
+        if (!entries.some(e => e.isIntersecting)) return;
+        io.disconnect();
+        timer = setTimeout(play, reduceMotion ? 0 : opts.autoPlayDelay);
+      }, { threshold: 0.25 });
+      io.observe(root);
+
+      return {
+        destroy() {
+          clearTimeout(timer);
+          if (autoRaf) cancelAnimationFrame(autoRaf);
+          io.disconnect();
+          window.removeEventListener('resize', onAutoResize);
+          autoRo.disconnect();
+        }
+      };
+    }
 
     measure();
     target = readProgress();

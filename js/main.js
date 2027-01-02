@@ -179,6 +179,7 @@ function initHomeHero() {
 
     ],
     useWindowScroll: true,
+    autoPlay: true,
     title,
     titleTag: 'h1',
     scrollDistance: 1.2,
@@ -207,6 +208,7 @@ function initProjectHero() {
     src: image,
     alt: title,
     useWindowScroll: true,
+    autoPlay: true,
     title,
     titleTag: 'div',
     scrollDistance: 1.2,
